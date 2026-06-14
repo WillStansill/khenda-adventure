@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(npx tsc *)",
+      "Bash(findstr SANITY)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(taskkill /F /PID 15884)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3000)",
+      "Bash(tasklist /FI \"PID eq 15884\")",
+      "PowerShell(Get-Process -Id 15884 -ErrorAction SilentlyContinue)",
+      "Bash(findstr LISTENING)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\" -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer } | ForEach-Object { try { Remove-Item $_.FullName -Force -ErrorAction Stop } catch { Write-Output \"locked: $\\($_.FullName\\)\" } }; Remove-Item \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\" -Recurse -Force -ErrorAction SilentlyContinue; if \\(Test-Path \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\"\\) { Get-ChildItem \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\" -Recurse -Force | Select-Object FullName } else { Write-Output \"cleaned\" })",
+      "PowerShell($timestamp = Get-Date -Format \"yyyyMMddHHmmss\"; Rename-Item \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\" \".next-old-$timestamp\" -Force -ErrorAction SilentlyContinue; if \\(Test-Path \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\.next\"\\) { Write-Output \"rename failed\" } else { Write-Output \"renamed\" })",
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://localhost:3000\" -UseBasicParsing -TimeoutSec 60; Write-Output \"STATUS: $\\($r.StatusCode\\)\" } catch { Write-Output \"FAILED: $\\($_.Exception.Message\\)\" })",
+      "Bash(findstr next.config)",
+      "Bash(set NEXT_TELEMETRY_DISABLED=1)",
+      "Bash(mkdir \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\app\\\\trips\" 2>nul; mkdir \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\app\\\\trips\\\\[slug]\" 2>nul; ls \"C:\\\\Users\\\\wills\\\\Downloads\\\\khenda-adventures1\\\\app\\\\trips\\\\[slug]\")",
+      "Bash(findstr tailwind *)",
+      "Bash(powershell -Command \"\\(Get-Content app/page.tsx\\) -replace ' md:pr-\\\\[100px\\\\]', '' | Set-Content app/page.tsx; \\(Get-Content components/adventures-section.tsx\\) -replace ' md:pr-\\\\[100px\\\\]', '' | Set-Content components/adventures-section.tsx; \\(Get-Content components/bhutan-wilderness-experience.tsx\\) -replace ' md:pr-\\\\[100px\\\\]', '' | Set-Content components/bhutan-wilderness-experience.tsx; \\(Get-Content components/trust-band.tsx\\) -replace ' md:pr-\\\\[100px\\\\]', '' | Set-Content components/trust-band.tsx\")"
+    ]
+  }
+}
