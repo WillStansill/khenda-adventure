@@ -4,8 +4,14 @@ import { useEffect, useState } from "react"
 import Image from "next/image"
 import { ChevronDown, Mountain, Shield, Leaf, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { imageUrl } from "@/sanity/image"
+import type { SiteSettings } from "@/sanity/queries"
 
-export default function HeroSection() {
+type Props = {
+  settings?: SiteSettings | null
+}
+
+export default function HeroSection({ settings }: Props) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -19,6 +25,15 @@ export default function HeroSection() {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
+  // Everything below is editable in the Website Editor → "Home page top" tab.
+  const headline = settings?.heroHeadline?.trim() || "Wild rivers."
+  const accent = settings?.heroHeadlineAccent?.trim() || "Royal Manas."
+  const subheadline =
+    settings?.heroSubheadline?.trim() ||
+    "Locally-led rafting, fishing, and wilderness camping inside Bhutan's oldest national park. Internationally certified guides."
+  const ctaLabel = settings?.heroCtaLabel?.trim() || "Explore Adventures"
+  const bgSrc = imageUrl(settings?.heroImage, "/images/homepage.jpeg", { width: 2000, height: 1250 })
+
   return (
     <section
       data-hero
@@ -28,7 +43,7 @@ export default function HeroSection() {
       {/* Background photograph */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/homepage.jpeg"
+          src={bgSrc}
           alt="Rafting through Royal Manas National Park, Bhutan"
           fill
           priority
@@ -42,7 +57,7 @@ export default function HeroSection() {
 
       {/* Content */}
       <div className="relative z-10 flex flex-col min-h-[100svh]">
-        {/* Spacer for floating nav */}
+        {/* Spacer for the fixed top nav */}
         <div className="h-20 md:h-24" />
 
         <div className="flex-1 flex items-center justify-center px-5 md:px-10">
@@ -59,11 +74,15 @@ export default function HeroSection() {
             {/* Headline */}
             <h1
               className="font-serif text-[2.4rem] sm:text-5xl md:text-7xl font-bold leading-[1.04] tracking-tight mb-4 md:mb-6 animate-fade-in-up"
-              style={{ animationDelay: "120ms" }}
+              style={{ animationDelay: "120ms", textShadow: "0 3px 24px rgba(0,0,0,0.45)" }}
             >
-              Wild rivers.
-              <br />
-              <span className="text-emerald-300">Royal Manas.</span>
+              {headline}
+              {accent && (
+                <>
+                  <br />
+                  <span className="text-emerald-300">{accent}</span>
+                </>
+              )}
             </h1>
 
             {/* Subhead */}
@@ -71,12 +90,10 @@ export default function HeroSection() {
               className="text-base md:text-xl text-white max-w-xl mx-auto leading-relaxed mb-8 md:mb-10 animate-fade-in-up"
               style={{
                 animationDelay: "240ms",
-                textShadow:
-                  "0 2px 18px rgba(0,0,0,0.55), 0 1px 4px rgba(0,0,0,0.5)",
+                textShadow: "0 2px 18px rgba(0,0,0,0.55), 0 1px 4px rgba(0,0,0,0.5)",
               }}
             >
-              Locally-led rafting, fishing, and wilderness camping inside Bhutan's
-              oldest national park. Internationally certified guides.
+              {subheadline}
             </p>
 
             {/* CTAs */}
@@ -89,7 +106,7 @@ export default function HeroSection() {
                 onClick={() => scrollTo("adventures")}
                 className="bg-emerald-600 hover:bg-emerald-500 text-white text-sm md:text-base px-7 md:px-9 py-5 md:py-6 rounded-full shadow-xl shadow-emerald-950/40 hover:shadow-emerald-500/30 transition-all duration-500 border border-emerald-400/40 w-full sm:w-auto"
               >
-                Explore Adventures
+                {ctaLabel}
                 <ChevronDown className="ml-2 h-4 w-4 md:h-5 md:w-5" />
               </Button>
               <Button
@@ -125,7 +142,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Scroll cue — clearly signals there's more below */}
+        {/* Scroll cue */}
         <button
           onClick={() => scrollTo("trust-band")}
           aria-label="Scroll down"

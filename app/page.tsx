@@ -12,23 +12,28 @@ import TestimonialCarousel from "@/components/testimonial-carousel"
 import BookingCalendar from "@/components/booking-calendar"
 import PanbangStory from "@/components/panbang-story"
 import BhutanWildernessExperience from "@/components/bhutan-wilderness-experience"
+import FaqSection from "@/components/faq-section"
 import {
   getTrips,
   getGuides,
   getTestimonials,
   getBookedDates,
   getSiteSettings,
+  getFaqs,
+  getAnnouncement,
 } from "@/sanity/queries"
 
 export const revalidate = 60
 
 export default async function Home() {
-  const [trips, guides, testimonials, bookedDates, settings] = await Promise.all([
+  const [trips, guides, testimonials, bookedDates, settings, faqs, notice] = await Promise.all([
     getTrips(),
     getGuides(),
     getTestimonials(),
     getBookedDates(),
     getSiteSettings(),
+    getFaqs(),
+    getAnnouncement(),
   ])
 
   const whatsappNumber = settings?.whatsappNumber || "97517150141"
@@ -43,8 +48,8 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen relative">
-      <TopNav />
-      <HeroSection />
+      <TopNav notice={notice} />
+      <HeroSection settings={settings} />
 
       <TrustBand />
 
@@ -82,6 +87,8 @@ export default async function Home() {
       <section id="experiences" className="relative z-10 bg-gradient-to-b from-earth-50 to-earth-100/70 scroll-mt-16">
         <TestimonialCarousel testimonials={testimonials} />
       </section>
+
+      <FaqSection faqs={faqs} whatsappNumber={whatsappNumber} />
 
       <section
         id="booking"
@@ -203,6 +210,14 @@ export default async function Home() {
                   {addressLines.map((line, i) => (
                     <p key={i} className="text-white text-sm md:text-base leading-snug">{line}</p>
                   ))}
+                  {settings?.operatingSeason && (
+                    <p className="mt-3 text-emerald-200 text-xs md:text-sm leading-snug">
+                      <span className="uppercase tracking-[0.15em] text-[10px] font-semibold text-emerald-300/90 block mb-0.5">
+                        Season
+                      </span>
+                      {settings.operatingSeason}
+                    </p>
+                  )}
                 </div>
               </div>
 

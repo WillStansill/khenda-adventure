@@ -1,105 +1,153 @@
 import { defineField, defineType } from "sanity"
+import { CogIcon } from "@sanity/icons"
 
+/**
+ * One document for the whole website: contact details, home-page text,
+ * photos, and social links. Split into tabs — most people only ever
+ * touch the "Contact" tab.
+ */
 export default defineType({
   name: "siteSettings",
-  title: "Site Settings (Home Page & Contact)",
+  title: "Website info & contact",
   type: "document",
-  description:
-    "The main settings for your website. Only ONE of these should exist — you just edit this one. Change the hero photo, welcome text, contact info, and biodiversity stats here.",
+  icon: CogIcon,
+  groups: [
+    { name: "contact", title: "Contact", default: true },
+    { name: "hero", title: "Home page top" },
+    { name: "story", title: "Our Story" },
+    { name: "wilderness", title: "Wildlife numbers" },
+    { name: "social", title: "Social media" },
+  ],
   fields: [
-    // HERO
+    // ------------------------------------------------------------ CONTACT
+    defineField({
+      name: "whatsappNumber",
+      title: "WhatsApp number",
+      description: "Country code + number, digits only. Example: 97517150141",
+      type: "string",
+      group: "contact",
+      validation: (Rule) =>
+        Rule.required()
+          .regex(/^\d{8,15}$/, { name: "digits", invert: false })
+          .error("Digits only, including country code. Example: 97517150141"),
+    }),
+    defineField({
+      name: "contactEmail",
+      title: "Email address",
+      description: "Booking requests from the website are sent here.",
+      type: "string",
+      group: "contact",
+      validation: (Rule) => Rule.required().email().error("Enter a valid email address."),
+    }),
+    defineField({
+      name: "addressLines",
+      title: "Address",
+      description: 'One line per item. Example: "Khenda Adventures", then "Panbang, Bhutan".',
+      type: "array",
+      group: "contact",
+      of: [{ type: "string" }],
+    }),
+    defineField({
+      name: "operatingSeason",
+      title: "When you're open",
+      description: 'Shown in the contact section. Example: "October to May — closed during monsoon".',
+      type: "string",
+      group: "contact",
+    }),
+
+    // ------------------------------------------------------------ HERO
     defineField({
       name: "heroHeadline",
-      title: "Hero Headline (main title)",
-      description: "The big headline at the top of the home page. Example: 'Khenda Adventures'.",
+      title: "Big headline — first line",
+      description: 'Example: "Wild rivers."',
       type: "string",
-      validation: (Rule) => Rule.required(),
       group: "hero",
+      initialValue: "Wild rivers.",
+    }),
+    defineField({
+      name: "heroHeadlineAccent",
+      title: "Big headline — second line (green)",
+      description: 'Example: "Royal Manas."',
+      type: "string",
+      group: "hero",
+      initialValue: "Royal Manas.",
     }),
     defineField({
       name: "heroSubheadline",
-      title: "Hero Subheadline",
-      description: "The smaller line under the headline. Example: 'Eco-tourism rafting in Panbang, Bhutan.'",
+      title: "Sentence under the headline",
       type: "string",
       group: "hero",
+      initialValue:
+        "Locally-led rafting, fishing, and wilderness camping inside Bhutan's oldest national park. Internationally certified guides.",
     }),
     defineField({
       name: "heroImage",
-      title: "Hero Photo (main home page photo)",
-      description: "The large photo at the top of the home page. Pick your most beautiful photo here.",
+      title: "Background photo",
+      description: "The big photo at the top of the home page. Use your most beautiful wide photo.",
       type: "image",
-      options: { hotspot: true },
       group: "hero",
+      options: { hotspot: true },
     }),
     defineField({
       name: "heroCtaLabel",
-      title: "Hero Button Text",
-      description: "The text on the button at the top. Example: 'Book Now', 'Plan Your Adventure'.",
+      title: "Green button text",
       type: "string",
-      initialValue: "Book Now",
       group: "hero",
+      initialValue: "Explore Adventures",
     }),
 
-    // ABOUT / OUR STORY
+    // ------------------------------------------------------------ STORY
     defineField({
       name: "storyHeadline",
-      title: "'Our Story' Title",
-      description: "The title for the About section. Example: 'Our Story'.",
+      title: "Title",
       type: "string",
-      initialValue: "Our Story",
       group: "story",
+      initialValue: "Our Story",
     }),
     defineField({
       name: "storyTagline",
-      title: "'Our Story' Tagline",
-      description: "The small line under the title. Example: 'Founded October 2, 2025 — Panbang, Bhutan'.",
+      title: "Small line under the title",
+      description: 'Example: "Founded October 2025 — Panbang, Bhutan".',
       type: "string",
       group: "story",
     }),
     defineField({
       name: "storyBody",
-      title: "'Our Story' Text",
-      description: "The paragraphs about your company. Tap 'Enter' to make a new paragraph.",
+      title: "The story",
+      description: "Press Enter for a new paragraph.",
       type: "array",
-      of: [{ type: "block" }],
       group: "story",
+      of: [{ type: "block" }],
     }),
     defineField({
       name: "storyImage",
-      title: "'Our Story' Photo",
-      description: "The photo shown next to the Our Story text.",
+      title: "Photo",
       type: "image",
-      options: { hotspot: true },
       group: "story",
+      options: { hotspot: true },
     }),
 
-    // WILDERNESS STATS
+    // ------------------------------------------------------------ WILDERNESS
     defineField({
       name: "wildernessStats",
-      title: "Wilderness & Wildlife Numbers",
-      description:
-        "The biodiversity counts shown in the wilderness section (flora, birds, fish, mammals). Update the numbers here if they change.",
+      title: "Wildlife numbers",
+      description: "The counts shown in the wilderness section (plants, birds, fish, mammals).",
       type: "array",
+      group: "wilderness",
       of: [
         {
           type: "object",
           fields: [
-            { name: "label", type: "string", title: "Label", description: "Example: 'Bird Species'." },
-            { name: "count", type: "string", title: "Count", description: "Example: '489+'." },
-            {
-              name: "description",
-              type: "string",
-              title: "Short description",
-              description: "Example: 'Avian diversity'.",
-            },
+            { name: "label", type: "string", title: "Name", description: 'Example: "Bird species"' },
+            { name: "count", type: "string", title: "Number", description: 'Example: "489+"' },
+            { name: "description", type: "string", title: "Short note", description: 'Example: "Recorded in Royal Manas"' },
             {
               name: "icon",
               type: "string",
               title: "Icon",
-              description: "Pick one icon for this stat.",
               options: {
                 list: [
-                  { title: "Tree (flora)", value: "tree" },
+                  { title: "Tree (plants)", value: "tree" },
                   { title: "Bird", value: "bird" },
                   { title: "Fish", value: "fish" },
                   { title: "Mountain (mammals)", value: "mountain" },
@@ -111,86 +159,27 @@ export default defineType({
               type: "array",
               of: [{ type: "string" }],
               title: "Example species (optional)",
-              description: "Short list shown when guests tap the stat.",
             },
           ],
-          preview: {
-            select: { title: "label", subtitle: "count" },
-          },
+          preview: { select: { title: "label", subtitle: "count" } },
         },
       ],
-      group: "wilderness",
     }),
 
-    // CONTACT
-    defineField({
-      name: "contactEmail",
-      title: "Contact Email",
-      description: "The email address where guest inquiries will be sent. Example: 'khendaadventure@gmail.com'.",
-      type: "string",
-      validation: (Rule) => Rule.required().email(),
-      group: "contact",
-    }),
-    defineField({
-      name: "whatsappNumber",
-      title: "WhatsApp Number (with country code)",
-      description:
-        "The WhatsApp number guests should message. Include country code, no spaces or symbols. Example: '97517150141'.",
-      type: "string",
-      validation: (Rule) => Rule.required(),
-      group: "contact",
-    }),
-    defineField({
-      name: "addressLines",
-      title: "Address Lines",
-      description: "Your address, one line at a time. Example line 1: 'Khenda Adventures'. Line 2: 'Panbang, Bhutan'.",
-      type: "array",
-      of: [{ type: "string" }],
-      group: "contact",
-    }),
-
-    // SOCIAL
-    defineField({
-      name: "facebookUrl",
-      title: "Facebook Page Link",
-      type: "url",
-      group: "social",
-    }),
-    defineField({
-      name: "instagramUrl",
-      title: "Instagram Link",
-      type: "url",
-      group: "social",
-    }),
-    defineField({
-      name: "tiktokUrl",
-      title: "TikTok Link",
-      type: "url",
-      group: "social",
-    }),
-    defineField({
-      name: "youtubeUrl",
-      title: "YouTube Link",
-      type: "url",
-      group: "social",
-    }),
+    // ------------------------------------------------------------ SOCIAL
+    defineField({ name: "facebookUrl", title: "Facebook page", type: "url", group: "social" }),
+    defineField({ name: "instagramUrl", title: "Instagram", type: "url", group: "social" }),
+    defineField({ name: "tiktokUrl", title: "TikTok", type: "url", group: "social" }),
+    defineField({ name: "youtubeUrl", title: "YouTube", type: "url", group: "social" }),
     defineField({
       name: "supportLink",
-      title: "Default Tip / Support Link",
-      description:
-        "The default payment link used for guide tips when a guide doesn't have their own link set.",
+      title: "Company tip link",
+      description: "Used when a guide doesn't have their own tip link.",
       type: "url",
       group: "social",
     }),
   ],
-  groups: [
-    { name: "hero", title: "Home Page Top (Hero)" },
-    { name: "story", title: "Our Story" },
-    { name: "wilderness", title: "Wilderness Stats" },
-    { name: "contact", title: "Contact Info" },
-    { name: "social", title: "Social Media Links" },
-  ],
   preview: {
-    prepare: () => ({ title: "Site Settings" }),
+    prepare: () => ({ title: "Website info & contact" }),
   },
 })

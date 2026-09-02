@@ -10,7 +10,9 @@
  *   1. In .env.local set:   SANITY_WRITE_TOKEN=<token from sanity.io/manage>
  *   2. Run:                 npm run seed
  *
- * Safe to re-run — it uses `createOrReplace`, so it won't make duplicates.
+ * Safe to re-run — anything that already exists in Sanity is left exactly as
+ * it is (so the owner's edits are never overwritten). Only missing content
+ * is added.
  */
 
 import { createClient } from "@sanity/client"
@@ -424,12 +426,87 @@ const TESTIMONIALS = [
 const SITE_SETTINGS = {
   _id: "siteSettings",
   _type: "siteSettings",
-  companyName: "Khenda Adventures",
-  tagline: "Authentic Bhutanese River Adventures",
+  // Contact
+  whatsappNumber: "97517150141",
   contactEmail: "khendaadventure@gmail.com",
-  whatsappNumber: "+97517123456",
-  location: "Panbang, Bhutan",
+  addressLines: ["Khenda Adventures", "Panbang, Bhutan"],
+  operatingSeason: "October to May — closed during monsoon",
+  // Home page top
+  heroHeadline: "Wild rivers.",
+  heroHeadlineAccent: "Royal Manas.",
+  heroSubheadline:
+    "Locally-led rafting, fishing, and wilderness camping inside Bhutan's oldest national park. Internationally certified guides.",
+  heroCtaLabel: "Explore Adventures",
+  // Our Story
+  storyHeadline: "Our Story",
+  storyTagline: "Founded October 2, 2025 — Panbang, Bhutan",
+  // Social
+  facebookUrl: "https://www.facebook.com/people/Khenda-Adventure/100064622986714/",
+  instagramUrl: "https://www.instagram.com/khenda_adventure",
+  tiktokUrl: "https://www.tiktok.com/@khenda_adventure",
+  youtubeUrl: "https://www.youtube.com/@ugyenkhenda",
 }
+
+// ----------------------------------------------------------------------------
+// Notice banner (off by default — the owner switches it on when needed)
+// ----------------------------------------------------------------------------
+const ANNOUNCEMENT = {
+  _id: "announcement",
+  _type: "announcement",
+  enabled: false,
+  message: "Now taking bookings for the October season — message us on WhatsApp.",
+  tone: "good",
+  linkLabel: "Book now",
+  linkUrl: "#booking",
+}
+
+// ----------------------------------------------------------------------------
+// Questions & answers
+// ----------------------------------------------------------------------------
+const FAQS = [
+  {
+    _id: "faq-experience",
+    question: "Do I need rafting experience?",
+    answer:
+      "No. Most of our guests are first-timers. Your guide gives a full safety briefing before you get on the water, and we match the trip to your group's comfort level.",
+    order: 1,
+  },
+  {
+    _id: "faq-swim",
+    question: "Do I need to know how to swim?",
+    answer:
+      "Being comfortable in water helps, but strong swimming isn't required. Everyone wears a life jacket and helmet, and a safety kayaker travels with every trip.",
+    order: 2,
+  },
+  {
+    _id: "faq-season",
+    question: "When is the best time to come?",
+    answer:
+      "October to May is the main season — clear skies, warm days, and good river levels. We pause most trips during the monsoon (roughly June to September).",
+    order: 3,
+  },
+  {
+    _id: "faq-bring",
+    question: "What should I bring?",
+    answer:
+      "Quick-dry clothes, sandals or water shoes with a strap, sunscreen, and a change of dry clothes. We provide all rafting and safety gear.",
+    order: 4,
+  },
+  {
+    _id: "faq-children",
+    question: "Can children join?",
+    answer:
+      "Yes on our easier trips like the Panbang Day Float, usually from about age 8. Message us with ages and we'll recommend the right trip.",
+    order: 5,
+  },
+  {
+    _id: "faq-payment",
+    question: "How do I book and pay?",
+    answer:
+      "Send an inquiry through the booking form or WhatsApp. We confirm availability within a few hours and arrange payment directly with you — no prepayment is needed to ask.",
+    order: 6,
+  },
+]
 
 // ----------------------------------------------------------------------------
 // Run
@@ -462,10 +539,23 @@ async function imageRef(pathOrUrl) {
   return uploadImage(pathOrUrl)
 }
 
+/** True if a document with this id already exists (published or draft). */
+async function exists(id) {
+  const [pub, draft] = await Promise.all([
+    client.getDocument(id),
+    client.getDocument(`drafts.${id}`),
+  ])
+  return Boolean(pub || draft)
+}
+
 async function seedTrips() {
   console.log("\nSeeding trips...")
   for (const t of TRIPS) {
     process.stdout.write(`  • ${t.name} ... `)
+    if (await exists(t._id)) {
+      console.log("already there, left as is")
+      continue
+    }
     const image = await imageRef(t.image)
     const doc = {
       _id: t._id,
@@ -491,7 +581,7 @@ async function seedTrips() {
       order: t.order,
       featured: true,
     }
-    await client.createOrReplace(doc)
+    await client.createIfNotExists(doc)
     console.log("✓")
   }
 }
@@ -500,6 +590,10 @@ async function seedGuides() {
   console.log("\nSeeding guides...")
   for (const g of GUIDES) {
     process.stdout.write(`  • ${g.name} ... `)
+    if (await exists(g._id)) {
+      console.log("already there, left as is")
+      continue
+    }
     const photo = await imageRef(g.image)
     const doc = {
       _id: g._id,
@@ -515,7 +609,7 @@ async function seedGuides() {
       order: g.order,
       active: true,
     }
-    await client.createOrReplace(doc)
+    await client.createIfNotExists(doc)
     console.log("✓")
   }
 }
@@ -524,6 +618,10 @@ async function seedTestimonials() {
   console.log("\nSeeding guest reviews...")
   for (const t of TESTIMONIALS) {
     process.stdout.write(`  • ${t.name} (${t.country}) ... `)
+    if (await exists(t._id)) {
+      console.log("already there, left as is")
+      continue
+    }
     const photo = await imageRef(t.photo)
     const doc = {
       _id: t._id,
@@ -538,15 +636,33 @@ async function seedTestimonials() {
       order: t.order,
       active: true,
     }
-    await client.createOrReplace(doc)
+    await client.createIfNotExists(doc)
     console.log("✓")
   }
 }
 
 async function seedSiteSettings() {
-  console.log("\nSeeding site settings...")
-  await client.createOrReplace(SITE_SETTINGS)
-  console.log("  ✓ Site settings")
+  console.log("\nSeeding website info & contact...")
+  // Merge, don't replace — keeps any photos/text the owner has already added.
+  await client.createIfNotExists(SITE_SETTINGS)
+  const { _id, _type, ...fields } = SITE_SETTINGS
+  await client.patch(_id).setIfMissing(fields).commit()
+  console.log("  ✓ Website info & contact")
+}
+
+async function seedAnnouncement() {
+  console.log("\nSeeding notice banner (switched off)...")
+  await client.createIfNotExists(ANNOUNCEMENT)
+  console.log("  ✓ Notice banner")
+}
+
+async function seedFaqs() {
+  console.log("\nSeeding questions & answers...")
+  for (const f of FAQS) {
+    process.stdout.write(`  • ${f.question} ... `)
+    await client.createIfNotExists({ _type: "faq", active: true, ...f })
+    console.log("✓")
+  }
 }
 
 async function main() {
@@ -557,8 +673,10 @@ async function main() {
     await seedTrips()
     await seedGuides()
     await seedTestimonials()
+    await seedFaqs()
+    await seedAnnouncement()
     await seedSiteSettings()
-    console.log("\n✅ Done. Refresh /studio and you'll see every trip, guide, and review.\n")
+    console.log("\n✅ Done. Refresh /studio and you'll see every trip, guide, review, and FAQ.\n")
   } catch (err) {
     console.error("\n❌ Seed failed:\n", err)
     process.exit(1)

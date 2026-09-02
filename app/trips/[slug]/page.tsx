@@ -3,7 +3,6 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PortableText } from "@portabletext/react"
 import {
-  ChevronLeft,
   Clock,
   Users,
   Gauge,
@@ -14,7 +13,13 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react"
-import { getTrips, getTripBySlug, type Trip, type TripType } from "@/sanity/queries"
+import {
+  getTrips,
+  getTripBySlug,
+  getAnnouncement,
+  type Trip,
+  type TripType,
+} from "@/sanity/queries"
 import { imageUrl } from "@/sanity/image"
 import TopNav from "@/components/top-nav"
 
@@ -72,7 +77,7 @@ export default async function TripDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const trip = await getTripBySlug(slug)
+  const [trip, notice] = await Promise.all([getTripBySlug(slug), getAnnouncement()])
   if (!trip) notFound()
 
   const heroImage = imageUrl(trip.image, "/images/homepage.jpeg", {
@@ -94,7 +99,7 @@ export default async function TripDetailPage({
 
   return (
     <main className="min-h-screen bg-earth-50">
-      <TopNav />
+      <TopNav notice={notice} />
       {/* Hero */}
       <section className="relative h-[55vh] md:h-[70vh] min-h-[420px] w-full overflow-hidden">
         <Image

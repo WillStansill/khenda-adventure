@@ -10,9 +10,17 @@ const inter = Inter({ subsets: ["latin"] })
 
 function InitialScroll() {
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.scrollTo(0, 0)
+    if (typeof window === "undefined") return
+    // If the URL points at a section (e.g. /#booking from a trip page or the
+    // notice banner), let the browser land there instead of forcing the top.
+    if (window.location.hash) {
+      const el = document.getElementById(window.location.hash.slice(1))
+      if (el) {
+        el.scrollIntoView({ behavior: "instant", block: "start" })
+        return
+      }
     }
+    window.scrollTo(0, 0)
   }, [])
   return null
 }

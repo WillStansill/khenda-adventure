@@ -1,63 +1,55 @@
 import { defineField, defineType } from "sanity"
+import { CalendarIcon } from "@sanity/icons"
 
 export default defineType({
   name: "bookedDate",
-  title: "Booked Date (Calendar)",
+  title: "Booked date",
   type: "document",
-  description:
-    "Each entry blocks one date on the booking calendar so guests see it is already booked. Add one entry per booked day, or use a date range for multi-day bookings.",
+  icon: CalendarIcon,
   fields: [
     defineField({
       name: "startDate",
-      title: "Start Date (booked from)",
-      description:
-        "The first day that is booked. Tap to open a date picker. For a single day, just set the start date.",
+      title: "First day",
+      description: "Tap to pick the first day that is booked or unavailable.",
       type: "date",
-      options: { dateFormat: "YYYY-MM-DD" },
-      validation: (Rule) => Rule.required(),
+      options: { dateFormat: "D MMM YYYY" },
+      validation: (Rule) => Rule.required().error("Pick a date."),
     }),
     defineField({
       name: "endDate",
-      title: "End Date (booked until)",
-      description:
-        "The last day that is booked. Leave empty for a single-day booking. For a 3-day trip, set the last day of the trip here.",
+      title: "Last day (optional)",
+      description: "Leave empty if it's just one day. For a 3-day trip, pick the trip's last day.",
       type: "date",
-      options: { dateFormat: "YYYY-MM-DD" },
+      options: { dateFormat: "D MMM YYYY" },
+      validation: (Rule) =>
+        Rule.custom((end, ctx) => {
+          const start = (ctx.document as { startDate?: string } | undefined)?.startDate
+          if (end && start && end < start) return "The last day can't be before the first day."
+          return true
+        }),
     }),
     defineField({
       name: "label",
-      title: "Label (internal note)",
-      description:
-        "A short note just for you — not shown to guests. Example: 'Smith family, Royal Manas'. Helps you remember what this booking is.",
+      title: "Note to yourself",
+      description: 'Guests never see this. Example: "Smith family — Royal Manas" or "Guides on holiday".',
       type: "string",
     }),
     defineField({
       name: "trip",
-      title: "Linked Trip (optional)",
-      description: "Which trip is booked for these dates. Helps you keep track.",
+      title: "Which trip (optional)",
       type: "reference",
       to: [{ type: "trip" }],
     }),
   ],
   orderings: [
-    {
-      title: "Start Date, Newest First",
-      name: "startDateDesc",
-      by: [{ field: "startDate", direction: "desc" }],
-    },
+    { title: "Newest first", name: "startDateDesc", by: [{ field: "startDate", direction: "desc" }] },
+    { title: "Oldest first", name: "startDateAsc", by: [{ field: "startDate", direction: "asc" }] },
   ],
   preview: {
-    select: {
-      start: "startDate",
-      end: "endDate",
-      label: "label",
-    },
+    select: { start: "startDate", end: "endDate", label: "label" },
     prepare({ start, end, label }) {
-      const range = end && end !== start ? `${start} — ${end}` : start
-      return {
-        title: label || range,
-        subtitle: label ? range : "Booked",
-      }
+      const range = end && end !== start ? `${start} → ${end}` : start
+      return { title: label || range, subtitle: label ? range : "Blocked on calendar" }
     },
   },
 })

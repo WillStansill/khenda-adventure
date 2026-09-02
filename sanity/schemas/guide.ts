@@ -1,128 +1,141 @@
 import { defineField, defineType } from "sanity"
+import { UsersIcon } from "@sanity/icons"
 
 export default defineType({
   name: "guide",
-  title: "Guide (Team Member)",
+  title: "Guide",
   type: "document",
-  description:
-    "One document per guide on your team. These appear in the 'Meet Your Guides' section on the home page.",
+  icon: UsersIcon,
+  groups: [
+    { name: "basics", title: "Basics", default: true },
+    { name: "photos", title: "Photos" },
+    { name: "about", title: "About them" },
+  ],
   fields: [
+    // ------------------------------------------------------------ BASICS
     defineField({
       name: "name",
-      title: "Guide's Full Name",
-      description: "The guide's full name as you want it shown. Example: 'Ugyen Tshering (Khenda)'.",
+      title: "Full name",
+      description: 'Example: "Ugyen Tshering".',
       type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "slug",
-      title: "Web Address (Slug)",
-      description: "A short version used in the guide's web link. Tap 'Generate' to create it from the name.",
-      type: "slug",
-      options: { source: "name", maxLength: 60 },
-      validation: (Rule) => Rule.required(),
+      group: "basics",
+      validation: (Rule) => Rule.required().error("Enter the guide's name."),
     }),
     defineField({
       name: "role",
-      title: "Role / Title",
-      description: "A short title for the guide. Example: 'River Guide', 'Founder', 'Head Guide'.",
+      title: "Job title",
+      description: 'Example: "River Guide", "Founder · Lead Guide", "Logistics".',
       type: "string",
+      group: "basics",
       initialValue: "River Guide",
     }),
     defineField({
+      name: "active",
+      title: "Show on website?",
+      description: "Turn OFF to hide this person without deleting them (for example, if they've left).",
+      type: "boolean",
+      group: "basics",
+      initialValue: true,
+    }),
+    defineField({
+      name: "order",
+      title: "Position in list",
+      description: "Lower numbers show first.",
+      type: "number",
+      group: "basics",
+      initialValue: 0,
+    }),
+    defineField({
+      name: "slug",
+      title: "Web address (optional)",
+      description: 'Tap "Generate" once. Makes the link to this guide\'s page.',
+      type: "slug",
+      group: "basics",
+      options: { source: "name", maxLength: 60 },
+    }),
+
+    // ------------------------------------------------------------ PHOTOS
+    defineField({
       name: "photo",
-      title: "Main Photo",
-      description:
-        "The main photo shown on the guide card. Tap to upload. A clear, friendly photo works best.",
+      title: "Main photo",
+      description: "A clear, friendly photo. Tall (portrait) photos look best.",
       type: "image",
+      group: "photos",
       options: { hotspot: true },
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().error("Add a photo."),
     }),
     defineField({
       name: "extraPhotos",
-      title: "Extra Photos (optional)",
-      description: "If you add more photos, they will show in a slideshow on the guide card.",
+      title: "More photos (optional)",
+      description: "Shown on the guide's own page.",
       type: "array",
+      group: "photos",
       of: [{ type: "image", options: { hotspot: true } }],
     }),
+
+    // ------------------------------------------------------------ ABOUT
     defineField({
       name: "quote",
-      title: "Short Quote",
-      description:
-        "A one-sentence quote from the guide, shown on their card. Keep it under 150 characters.",
+      title: "A sentence in their words",
+      description: 'Shown on their card. Example: "Every river has its own story."',
       type: "text",
+      group: "about",
       rows: 2,
-      validation: (Rule) => Rule.required().max(200),
+      validation: (Rule) => Rule.required().max(200).error("Add a short quote (up to 200 letters)."),
     }),
     defineField({
       name: "bio",
-      title: "Full Biography",
-      description:
-        "The longer bio shown on the guide's detail page. Write about their experience, certifications, and languages.",
+      title: "About this guide",
+      description: "A few sentences: experience, training, what they love about the river.",
       type: "text",
-      rows: 8,
-      validation: (Rule) => Rule.required(),
+      group: "about",
+      rows: 6,
+      validation: (Rule) => Rule.required().error("Write a short bio."),
+    }),
+    defineField({
+      name: "certifications",
+      title: "Certifications & training",
+      description: 'Example: "Whitewater Rescue Technician", "First Aid".',
+      type: "array",
+      group: "about",
+      of: [{ type: "string" }],
+    }),
+    defineField({
+      name: "languages",
+      title: "Languages spoken",
+      description: 'Example: "English", "Dzongkha", "Khengkha".',
+      type: "array",
+      group: "about",
+      of: [{ type: "string" }],
+    }),
+    defineField({
+      name: "homeVillage",
+      title: "Home village (optional)",
+      type: "string",
+      group: "about",
     }),
     defineField({
       name: "age",
       title: "Age (optional)",
-      description: "The guide's age, if you want to show it. Leave empty to hide.",
       type: "number",
-    }),
-    defineField({
-      name: "homeVillage",
-      title: "Home Village (optional)",
-      description: "The guide's home village or area. Example: 'Dophu village, Panbang Dungkhag'.",
-      type: "string",
-    }),
-    defineField({
-      name: "languages",
-      title: "Languages Spoken (optional)",
-      description: "List each language the guide speaks. Tap 'Add item' for each one.",
-      type: "array",
-      of: [{ type: "string" }],
-    }),
-    defineField({
-      name: "certifications",
-      title: "Certifications (optional)",
-      description: "List of certifications the guide holds. Example: 'Whitewater Rescue Technician (Nepal, 2012)'.",
-      type: "array",
-      of: [{ type: "string" }],
+      group: "about",
     }),
     defineField({
       name: "supportLink",
-      title: "Tip / Support Link (optional)",
-      description:
-        "The payment link where guests can leave a tip for this guide. If empty, the default company tip link is used.",
+      title: "Tip link (optional)",
+      description: "A payment link where guests can tip this guide. Leave empty to use the company link.",
       type: "url",
-    }),
-    defineField({
-      name: "order",
-      title: "Display Order",
-      description: "Controls the order guides appear. Lower numbers show first.",
-      type: "number",
-      initialValue: 0,
-    }),
-    defineField({
-      name: "active",
-      title: "Show on Website?",
-      description: "Turn ON to show this guide on the website. Turn OFF to hide without deleting.",
-      type: "boolean",
-      initialValue: true,
+      group: "about",
     }),
   ],
   orderings: [
-    {
-      title: "Display Order",
-      name: "displayOrder",
-      by: [{ field: "order", direction: "asc" }],
-    },
+    { title: "Position in list", name: "displayOrder", by: [{ field: "order", direction: "asc" }] },
+    { title: "Name A–Z", name: "nameAsc", by: [{ field: "name", direction: "asc" }] },
   ],
   preview: {
-    select: {
-      title: "name",
-      subtitle: "role",
-      media: "photo",
+    select: { title: "name", role: "role", media: "photo", active: "active" },
+    prepare({ title, role, media, active }) {
+      return { title, subtitle: [role, active === false ? "HIDDEN" : null].filter(Boolean).join(" · "), media }
     },
   },
 })

@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { imageUrl } from "@/sanity/image"
 import type { Testimonial } from "@/sanity/queries"
+import { countryNameFromCode } from "@/lib/countries"
 
 type DisplayTestimonial = {
   id: string
@@ -55,8 +56,8 @@ export default function TestimonialCarousel({ testimonials: sanityTestimonials }
       ? sanityTestimonials.map((t) => ({
           id: t._id,
           name: t.name,
-          country: t.country,
-          countryCode: t.countryCode.toLowerCase(),
+          country: t.country?.trim() || countryNameFromCode(t.countryCode),
+          countryCode: (t.countryCode || "un").toLowerCase(),
           location: t.tripLocation || "",
           photoUrl: imageUrl(t.photo, "/images/our-experience3.jpeg", { width: 1600, height: 900 }),
           quote: t.quote,

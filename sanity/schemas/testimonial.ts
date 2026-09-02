@@ -1,93 +1,91 @@
 import { defineField, defineType } from "sanity"
+import { StarIcon } from "@sanity/icons"
+import { COUNTRIES } from "../../lib/countries"
 
 export default defineType({
   name: "testimonial",
-  title: "Guest Review",
+  title: "Guest review",
   type: "document",
-  description:
-    "Reviews from past guests. These appear in the 'Guest Experiences' section on the home page.",
+  icon: StarIcon,
   fields: [
     defineField({
       name: "name",
-      title: "Guest's First Name",
-      description: "Just the first name. Example: 'Tsering'.",
+      title: "Guest's first name",
+      description: 'Example: "Tsering".',
       type: "string",
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: "country",
-      title: "Country",
-      description: "The guest's country. Example: 'Bhutan', 'India', 'United States'.",
-      type: "string",
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().error("Enter the guest's name."),
     }),
     defineField({
       name: "countryCode",
-      title: "Country Flag Code",
-      description:
-        "The 2-letter country code used to show the correct flag. Examples: 'bt' for Bhutan, 'in' for India, 'us' for United States. Always lowercase.",
+      title: "Country",
+      description: "Where the guest is from. Shows a small flag next to their name.",
       type: "string",
-      validation: (Rule) => Rule.required().max(2).lowercase(),
+      options: { list: COUNTRIES },
+      initialValue: "bt",
+      validation: (Rule) => Rule.required().error("Pick a country."),
+    }),
+    defineField({
+      name: "country",
+      title: "Country name (optional)",
+      description: 'Leave empty — it is filled in from the country above. Only type here if you picked "Other".',
+      type: "string",
     }),
     defineField({
       name: "tripLocation",
-      title: "Trip or Location",
-      description: "Which trip or area the guest experienced. Example: 'Royal Manas', 'Fishing', 'Luxury Camping'.",
+      title: "Which trip",
+      description: 'Example: "Royal Manas", "Fishing", "Camping".',
       type: "string",
     }),
     defineField({
-      name: "photo",
-      title: "Background Photo",
-      description:
-        "The photo shown behind the review. Can be a photo of the guest, or a photo from their trip. Tap to upload.",
-      type: "image",
-      options: { hotspot: true },
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
       name: "quote",
-      title: "Full Review",
-      description: "The full review from the guest. This shows on desktop computers.",
+      title: "The review",
+      description: "What the guest said, in their own words.",
       type: "text",
       rows: 5,
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => Rule.required().error("Add the review text."),
     }),
     defineField({
       name: "mobileQuote",
-      title: "Shorter Review (for phones)",
-      description:
-        "A shorter version of the review, shown on phones so it fits the screen. Keep it under 150 characters.",
+      title: "Shorter version for phones (optional)",
+      description: "If the review is long, write a one-sentence version here. Otherwise leave empty.",
       type: "text",
-      rows: 3,
+      rows: 2,
       validation: (Rule) => Rule.max(200),
     }),
     defineField({
-      name: "order",
-      title: "Display Order",
-      description: "Controls the order reviews appear. Lower numbers show first.",
-      type: "number",
-      initialValue: 0,
+      name: "photo",
+      title: "Photo",
+      description: "A photo from their trip, or of the guest. Shown behind the review.",
+      type: "image",
+      options: { hotspot: true },
+      validation: (Rule) => Rule.required().error("Add a photo."),
     }),
     defineField({
       name: "active",
-      title: "Show on Website?",
-      description: "Turn ON to show this review. Turn OFF to hide without deleting.",
+      title: "Show on website?",
       type: "boolean",
       initialValue: true,
     }),
+    defineField({
+      name: "order",
+      title: "Position in list",
+      description: "Lower numbers show first.",
+      type: "number",
+      initialValue: 0,
+    }),
   ],
   orderings: [
-    {
-      title: "Display Order",
-      name: "displayOrder",
-      by: [{ field: "order", direction: "asc" }],
-    },
+    { title: "Position in list", name: "displayOrder", by: [{ field: "order", direction: "asc" }] },
   ],
   preview: {
-    select: {
-      title: "name",
-      subtitle: "country",
-      media: "photo",
+    select: { title: "name", code: "countryCode", country: "country", trip: "tripLocation", media: "photo", active: "active" },
+    prepare({ title, code, country, trip, media, active }) {
+      const countryName = country || COUNTRIES.find((c) => c.value === code)?.title || ""
+      return {
+        title,
+        subtitle: [countryName, trip, active === false ? "HIDDEN" : null].filter(Boolean).join(" · "),
+        media,
+      }
     },
   },
 })

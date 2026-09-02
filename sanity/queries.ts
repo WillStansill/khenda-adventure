@@ -33,10 +33,12 @@ export type Trip = {
   featured?: boolean
 }
 
+// The slug is optional in the editor, so fall back to the document id.
+// That way a trip always has a working web address.
 const TRIP_FIELDS = `
   _id,
   name,
-  "slug": slug.current,
+  "slug": coalesce(slug.current, _id),
   tripType,
   price,
   priceSuffix,
@@ -57,13 +59,13 @@ const TRIP_FIELDS = `
 `
 
 const TRIPS_QUERY = groq`
-  *[_type == "trip" && featured == true] | order(order asc) {
+  *[_type == "trip" && featured == true] | order(order asc, name asc) {
     ${TRIP_FIELDS}
   }
 `
 
 const TRIP_BY_SLUG_QUERY = groq`
-  *[_type == "trip" && slug.current == $slug][0] {
+  *[_type == "trip" && (slug.current == $slug || _id == $slug)][0] {
     ${TRIP_FIELDS}
   }
 `
@@ -94,22 +96,26 @@ export type Guide = {
   order?: number
 }
 
+const GUIDE_FIELDS = `
+  _id,
+  name,
+  "slug": coalesce(slug.current, _id),
+  role,
+  photo,
+  extraPhotos,
+  quote,
+  bio,
+  age,
+  homeVillage,
+  languages,
+  certifications,
+  supportLink,
+  order
+`
+
 const GUIDES_QUERY = groq`
-  *[_type == "guide" && active == true] | order(order asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    role,
-    photo,
-    extraPhotos,
-    quote,
-    bio,
-    age,
-    homeVillage,
-    languages,
-    certifications,
-    supportLink,
-    order
+  *[_type == "guide" && active == true] | order(order asc, name asc) {
+    ${GUIDE_FIELDS}
   }
 `
 
@@ -118,21 +124,8 @@ export async function getGuides(): Promise<Guide[]> {
 }
 
 const GUIDE_BY_SLUG_QUERY = groq`
-  *[_type == "guide" && active == true && slug.current == $slug][0] {
-    _id,
-    name,
-    "slug": slug.current,
-    role,
-    photo,
-    extraPhotos,
-    quote,
-    bio,
-    age,
-    homeVillage,
-    languages,
-    certifications,
-    supportLink,
-    order
+  *[_type == "guide" && active == true && (slug.current == $slug || _id == $slug)][0] {
+    ${GUIDE_FIELDS}
   }
 `
 
@@ -171,6 +164,53 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   return safeFetch<Testimonial[]>(TESTIMONIALS_QUERY, {}, [])
 }
 
+// ---------- FAQ ----------
+export type Faq = {
+  _id: string
+  question: string
+  answer: string
+  order?: number
+}
+
+const FAQS_QUERY = groq`
+  *[_type == "faq" && active == true] | order(order asc) {
+    _id,
+    question,
+    answer,
+    order
+  }
+`
+
+export async function getFaqs(): Promise<Faq[]> {
+  return safeFetch<Faq[]>(FAQS_QUERY, {}, [])
+}
+
+// ---------- Notice banner ----------
+export type Announcement = {
+  enabled?: boolean
+  message?: string
+  tone?: "good" | "warning" | "info"
+  linkLabel?: string
+  linkUrl?: string
+}
+
+const ANNOUNCEMENT_QUERY = groq`
+  *[_type == "announcement" && _id == "announcement"][0] {
+    enabled,
+    message,
+    tone,
+    linkLabel,
+    linkUrl
+  }
+`
+
+/** Returns the notice only if it is switched on and has a message. */
+export async function getAnnouncement(): Promise<Announcement | null> {
+  const a = await safeFetch<Announcement | null>(ANNOUNCEMENT_QUERY, {}, null)
+  if (!a || !a.enabled || !a.message?.trim()) return null
+  return a
+}
+
 // ---------- Booked Dates ----------
 export type BookedDate = {
   _id: string
@@ -203,6 +243,7 @@ export type WildernessStat = {
 
 export type SiteSettings = {
   heroHeadline?: string
+  heroHeadlineAccent?: string
   heroSubheadline?: string
   heroImage?: any
   heroCtaLabel?: string
@@ -214,6 +255,7 @@ export type SiteSettings = {
   contactEmail?: string
   whatsappNumber?: string
   addressLines?: string[]
+  operatingSeason?: string
   facebookUrl?: string
   instagramUrl?: string
   tiktokUrl?: string
@@ -224,6 +266,7 @@ export type SiteSettings = {
 const SITE_SETTINGS_QUERY = groq`
   *[_type == "siteSettings"][0] {
     heroHeadline,
+    heroHeadlineAccent,
     heroSubheadline,
     heroImage,
     heroCtaLabel,
@@ -235,6 +278,7 @@ const SITE_SETTINGS_QUERY = groq`
     contactEmail,
     whatsappNumber,
     addressLines,
+    operatingSeason,
     facebookUrl,
     instagramUrl,
     tiktokUrl,

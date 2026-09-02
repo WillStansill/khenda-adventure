@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Megaphone, ArrowRight } from "lucide-react"
+import type { Announcement } from "@/sanity/queries"
 
 const NAV_LINKS = [
   { id: "adventures", label: "Adventures" },
@@ -17,9 +18,17 @@ const NAV_LINKS = [
 type Props = {
   /** When true, the nav is rendered transparent over the hero until the user scrolls. */
   transparentOverHero?: boolean
+  /** Optional notice from the Website Editor → "Notice Banner". */
+  notice?: Announcement | null
 }
 
-export default function TopNav({ transparentOverHero = true }: Props) {
+const TONE_CLASSES: Record<NonNullable<Announcement["tone"]>, string> = {
+  good: "bg-emerald-700 text-white",
+  warning: "bg-amber-500 text-earth-900",
+  info: "bg-sky-700 text-white",
+}
+
+export default function TopNav({ transparentOverHero = true, notice }: Props) {
   const [scrolled, setScrolled] = useState(!transparentOverHero)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -34,7 +43,6 @@ export default function TopNav({ transparentOverHero = true }: Props) {
   const goTo = (id: string) => {
     setMobileOpen(false)
     if (typeof window === "undefined") return
-    // If we're not on the home page, route there first
     if (window.location.pathname !== "/") {
       window.location.href = `/#${id}`
       return
@@ -44,6 +52,9 @@ export default function TopNav({ transparentOverHero = true }: Props) {
   }
 
   const onLight = scrolled || mobileOpen
+  const showNotice = Boolean(notice?.message)
+  const noticeHref = notice?.linkUrl?.trim()
+  const noticeIsAnchor = noticeHref?.startsWith("#")
 
   return (
     <header
@@ -53,6 +64,37 @@ export default function TopNav({ transparentOverHero = true }: Props) {
           : "bg-transparent"
       }`}
     >
+      {/* Notice banner — controlled from the editor */}
+      {showNotice && (
+        <div className={`${TONE_CLASSES[notice?.tone || "info"]} text-xs md:text-sm`}>
+          <div className="max-w-7xl mx-auto px-4 md:px-8 py-2 flex items-center justify-center gap-2 md:gap-3 text-center">
+            <Megaphone className="w-3.5 h-3.5 flex-shrink-0 opacity-90" />
+            <span className="font-medium leading-snug">{notice?.message}</span>
+            {noticeHref && notice?.linkLabel && (
+              noticeIsAnchor ? (
+                <button
+                  onClick={() => goTo(noticeHref.slice(1))}
+                  className="inline-flex items-center gap-1 underline underline-offset-2 font-semibold whitespace-nowrap"
+                >
+                  {notice.linkLabel}
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              ) : (
+                <a
+                  href={noticeHref}
+                  target={noticeHref.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-2 font-semibold whitespace-nowrap"
+                >
+                  {notice.linkLabel}
+                  <ArrowRight className="w-3 h-3" />
+                </a>
+              )
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-5 md:px-8 flex items-center justify-between h-16 md:h-20">
         {/* Brand */}
         <Link
